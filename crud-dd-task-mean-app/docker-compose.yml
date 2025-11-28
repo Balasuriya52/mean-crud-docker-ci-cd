@@ -1,0 +1,42 @@
+version: "3.8"
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: dd-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    image: balasuriya52/dd-backend:latest
+    container_name: dd-backend
+    restart: always
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/dd_db
+    depends_on:
+      - mongodb
+
+  frontend:
+    image: balasuriya52/dd-frontend:latest
+    container_name: dd-frontend
+    restart: always
+    depends_on:
+      - backend
+
+  nginx:
+    image: nginx:alpine
+    container_name: dd-nginx
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  mongo_data:
